@@ -2,10 +2,10 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider               = "prisma-client"
+  output                 = "../generated/prisma"
+  importFileExtension    = "ts"
 }
 
 datasource db {
@@ -62,29 +62,29 @@ model Employee {
 
   company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
 
-  createdWorkspaces Workspace[] @relation("WorkspaceCreator")
-  workspaceMemberships WorkspaceMember[] @relation("WorkspaceMemberEmployee")
+  createdWorkspaces     Workspace[]       @relation("WorkspaceCreator")
+  workspaceMemberships  WorkspaceMember[] @relation("WorkspaceMemberEmployee")
   addedWorkspaceMembers WorkspaceMember[] @relation("WorkspaceMemberAddedBy")
 
-  createdBoards Board[] @relation("BoardCreator")
-  boardMemberships BoardMember[] @relation("BoardMemberEmployee")
+  createdBoards     Board[]       @relation("BoardCreator")
+  boardMemberships  BoardMember[] @relation("BoardMemberEmployee")
   addedBoardMembers BoardMember[] @relation("BoardMemberAddedBy")
 
   createdColumns BoardColumn[] @relation("ColumnCreator")
 
-  createdCards Card[] @relation("CardCreator")
-  startedCards Card[] @relation("CardStarter")
-  endedCards Card[] @relation("CardEnder")
+  createdCards  Card[] @relation("CardCreator")
+  startedCards  Card[] @relation("CardStarter")
+  endedCards    Card[] @relation("CardEnder")
   reviewedCards Card[] @relation("CardReviewer")
 
-  cardMemberships CardMember[] @relation("CardMemberEmployee")
+  cardMemberships     CardMember[] @relation("CardMemberEmployee")
   assignedCardMembers CardMember[] @relation("CardMemberAssignedBy")
 
-  createdLabels Label[] @relation("LabelCreator")
-  createdChecklists Checklist[] @relation("ChecklistCreator")
+  createdLabels           Label[]         @relation("LabelCreator")
+  createdChecklists       Checklist[]     @relation("ChecklistCreator")
   completedChecklistItems ChecklistItem[] @relation("ChecklistItemCompleter")
 
-  comments Comment[] @relation("CommentAuthor")
+  comments     Comment[]     @relation("CommentAuthor")
   activityLogs ActivityLog[] @relation("ActivityActor")
 
   @@unique([companyId, email])
@@ -105,8 +105,8 @@ model Workspace {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  creator   Employee @relation("WorkspaceCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  company Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  creator Employee @relation("WorkspaceCreator", fields: [createdBy], references: [id], onDelete: Restrict)
 
   members WorkspaceMember[]
   boards  Board[]
@@ -116,16 +116,16 @@ model Workspace {
 }
 
 model WorkspaceMember {
-  id        Int           @id @default(autoincrement()) @db.UnsignedInt
-  workspaceId Int         @map("w_id") @db.UnsignedInt
-  employeeId  Int         @map("emp_id") @db.UnsignedInt
+  id          Int           @id @default(autoincrement()) @db.UnsignedInt
+  workspaceId Int           @map("w_id") @db.UnsignedInt
+  employeeId  Int           @map("emp_id") @db.UnsignedInt
   role        WorkspaceRole @default(MEMBER)
-  sts         Int          @default(1)
-  addedBy     Int?         @map("added_by") @db.UnsignedInt
-  joinedAt    DateTime     @default(now()) @map("joined_at")
+  sts         Int           @default(1)
+  addedBy     Int?          @map("added_by") @db.UnsignedInt
+  joinedAt    DateTime      @default(now()) @map("joined_at")
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  employee  Employee  @relation("WorkspaceMemberEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation("WorkspaceMemberEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
   addedByEmployee Employee? @relation("WorkspaceMemberAddedBy", fields: [addedBy], references: [id], onDelete: SetNull)
 
   @@unique([workspaceId, employeeId])
@@ -138,20 +138,20 @@ model WorkspaceMember {
 // --------------------
 
 model Board {
-  id         Int             @id @default(autoincrement()) @db.UnsignedInt
-  workspaceId Int            @map("w_id") @db.UnsignedInt
-  name       String          @db.VarChar(150)
-  visibility BoardVisibility @default(PUBLIC)
-  createdBy  Int             @map("created_by") @db.UnsignedInt
-  sts        Int             @default(1)
-  createdAt  DateTime        @default(now()) @map("created_at")
-  updatedAt  DateTime        @updatedAt @map("updated_at")
+  id          Int             @id @default(autoincrement()) @db.UnsignedInt
+  workspaceId Int             @map("w_id") @db.UnsignedInt
+  name        String          @db.VarChar(150)
+  visibility  BoardVisibility @default(PUBLIC)
+  createdBy   Int             @map("created_by") @db.UnsignedInt
+  sts         Int             @default(1)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   creator   Employee  @relation("BoardCreator", fields: [createdBy], references: [id], onDelete: Restrict)
 
-  members BoardMember[]
-  columns BoardColumn[]
+  members      BoardMember[]
+  columns      BoardColumn[]
   activityLogs ActivityLog[]
 
   @@index([workspaceId, sts])
@@ -167,8 +167,8 @@ model BoardMember {
   addedBy    Int?      @map("added_by") @db.UnsignedInt
   joinedAt   DateTime  @default(now()) @map("joined_at")
 
-  board    Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  employee Employee @relation("BoardMemberEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
+  board           Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation("BoardMemberEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
   addedByEmployee Employee? @relation("BoardMemberAddedBy", fields: [addedBy], references: [id], onDelete: SetNull)
 
   @@unique([boardId, employeeId])
@@ -202,40 +202,40 @@ model BoardColumn {
 // --------------------
 
 model Card {
-  id          Int       @id @default(autoincrement()) @db.UnsignedInt
-  listNo      String    @unique @map("list_no") @db.VarChar(30)
-  columnId    Int       @map("column_id") @db.UnsignedInt
-  title       String    @db.VarChar(255)
-  description String?   @db.Text
-  position    Int       @default(0)
+  id          Int     @id @default(autoincrement()) @db.UnsignedInt
+  listNo      String  @unique @map("list_no") @db.VarChar(30)
+  columnId    Int     @map("column_id") @db.UnsignedInt
+  title       String  @db.VarChar(255)
+  description String? @db.Text
+  position    Int     @default(0)
 
-  starterId   Int?      @map("starter_id") @db.UnsignedInt
-  enderId     Int?      @map("ender_id") @db.UnsignedInt
-  reviewerId  Int?      @map("reviewer_id") @db.UnsignedInt
+  starterId  Int? @map("starter_id") @db.UnsignedInt
+  enderId    Int? @map("ender_id") @db.UnsignedInt
+  reviewerId Int? @map("reviewer_id") @db.UnsignedInt
 
-  storyPoints Decimal?  @map("story_points") @db.Decimal(5, 2)
-  spAwarded   Decimal?  @map("sp_awarded") @db.Decimal(5, 2)
+  storyPoints Decimal? @map("story_points") @db.Decimal(5, 2)
+  spAwarded   Decimal? @map("sp_awarded") @db.Decimal(5, 2)
 
   startedAt   DateTime? @map("started_at")
   dueAt       DateTime? @map("due_at")
   completedAt DateTime? @map("completed_at")
 
-  sts         Int       @default(1)
-  deletedAt   DateTime? @map("deleted_at")
-  createdBy   Int       @map("created_by") @db.UnsignedInt
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  sts       Int       @default(1)
+  deletedAt DateTime? @map("deleted_at")
+  createdBy Int       @map("created_by") @db.UnsignedInt
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
-  column  BoardColumn @relation(fields: [columnId], references: [id], onDelete: Restrict)
-  creator Employee    @relation("CardCreator", fields: [createdBy], references: [id], onDelete: Restrict)
-  starter Employee?   @relation("CardStarter", fields: [starterId], references: [id], onDelete: SetNull)
-  ender   Employee?   @relation("CardEnder", fields: [enderId], references: [id], onDelete: SetNull)
-  reviewer Employee?  @relation("CardReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  column   BoardColumn @relation(fields: [columnId], references: [id], onDelete: Restrict)
+  creator  Employee    @relation("CardCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  starter  Employee?   @relation("CardStarter", fields: [starterId], references: [id], onDelete: SetNull)
+  ender    Employee?   @relation("CardEnder", fields: [enderId], references: [id], onDelete: SetNull)
+  reviewer Employee?   @relation("CardReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
 
-  members    CardMember[]
-  labels     CardLabel[]
-  checklists Checklist[]
-  comments   Comment[]
+  members      CardMember[]
+  labels       CardLabel[]
+  checklists   Checklist[]
+  comments     Comment[]
   activityLogs ActivityLog[]
 
   @@index([columnId, position])
@@ -251,8 +251,8 @@ model CardMember {
   sts        Int      @default(1)
   createdAt  DateTime @default(now()) @map("created_at")
 
-  card     Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
-  employee Employee @relation("CardMemberEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
+  card     Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  employee Employee  @relation("CardMemberEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
   assigner Employee? @relation("CardMemberAssignedBy", fields: [assignedBy], references: [id], onDelete: SetNull)
 
   @@unique([cardId, employeeId])
@@ -274,7 +274,7 @@ model Label {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  company Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
   creator Employee @relation("LabelCreator", fields: [createdBy], references: [id], onDelete: Restrict)
 
   cards CardLabel[]
@@ -343,14 +343,14 @@ model ChecklistItem {
 // --------------------
 
 model Comment {
-  id        Int       @id @default(autoincrement()) @db.UnsignedInt
-  cardId    Int       @map("card_id") @db.UnsignedInt
-  employeeId Int      @map("emp_id") @db.UnsignedInt
-  content   String    @db.Text
-  sts       Int       @default(1)
-  deletedAt DateTime? @map("deleted_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  cardId     Int       @map("card_id") @db.UnsignedInt
+  employeeId Int       @map("emp_id") @db.UnsignedInt
+  content    String    @db.Text
+  sts        Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
 
   card     Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
   employee Employee @relation("CommentAuthor", fields: [employeeId], references: [id], onDelete: Restrict)
@@ -364,13 +364,13 @@ model Comment {
 // --------------------
 
 model ActivityLog {
-  id        Int      @id @default(autoincrement()) @db.UnsignedInt
-  boardId   Int      @map("board_id") @db.UnsignedInt
-  cardId    Int?     @map("card_id") @db.UnsignedInt
-  employeeId Int     @map("emp_id") @db.UnsignedInt
-  action    String   @db.VarChar(100)
-  details   Json?
-  createdAt DateTime @default(now()) @map("created_at")
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  boardId    Int      @map("board_id") @db.UnsignedInt
+  cardId     Int?     @map("card_id") @db.UnsignedInt
+  employeeId Int      @map("emp_id") @db.UnsignedInt
+  action     String   @db.VarChar(100)
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
 
   board    Board    @relation(fields: [boardId], references: [id], onDelete: Restrict)
   card     Card?    @relation(fields: [cardId], references: [id], onDelete: SetNull)
