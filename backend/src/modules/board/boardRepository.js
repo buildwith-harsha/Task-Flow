@@ -1,34 +1,66 @@
-const boards =[
-    {id: 1,name: 'Project Board'},
-    {id: 2,name: 'Personal Board'},
-    {id: 3,name: 'Team Board'},
-];
-    
-export const getAllBoards = async () => {
-    return boards;
-}
+import prisma from '../../config/prisma.js';
+
+export const getAllBoards = async (employeeId) => {
+    return prisma.board.findMany({
+        where:{
+            sts : 1,
+            workspace :{
+                sts : 1,
+                visibility: 'PRIVATE',
+                members : {
+                    some : {
+                        sts : 1,
+                        employeeId : employeeId
+                    }
+                }
+            }
+        },
+        OR:{
+            sts : 1,
+            workspace :{
+                sts : 1,
+            visibility: 'PUBLIC'    
+            }
+        }
+    });
+};
 
 export const createBoard = async (name) => {
-    const newBoard = {id: boards.length + 1, name};
-    boards.push(newBoard);
-    return newBoard;
-}
+    return prisma.board.create({
+        data: { name }
+    });
+};
 
 export const getBoardById = async (id) => {
-    return boards.find(boards => boards.id === id);
-}
+    return prisma.board.findFirst({
+        where: {
+            id: Number(id),
+            sts: 1,
+            workspace: {
+                sts: 1,
+                members: {
+                    some: {
+                        employeeId: Number(employeeId),
+                        sts: 1
+                    }
+                }
+            },
+        },
+        OR:{
+            visibility: 'PUBLIC'
+        },
+    });
+};
 
 export const updateBoard = async (id, name) => {
-    const board = boards.find(board => board.id === id);
-    if(board){
-        board.name = name;
-        return board;
-    }
-}
+    return prisma.board.update({
+        where: { id: Number(id) },
+        data: { name }
+    });
+};
 
 export const deleteBoard = async (id) => {
-    const boardIndex = boards.findIndex(board => board.id === id);
-    if(boardIndex !== -1){
-        return boards.splice(boardIndex, 1)[0];
-    }
-}
+    return prisma.board.delete({
+        where: { id: Number(id) }
+    });
+};
