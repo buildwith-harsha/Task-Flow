@@ -25,13 +25,7 @@ export const getAllBoards = async (employeeId) => {
     });
 };
 
-export const createBoard = async (name) => {
-    return prisma.board.create({
-        data: { name }
-    });
-};
-
-export const getBoardById = async (id) => {
+export const getBoardById = async (id, employeeId) => {
     return prisma.board.findFirst({
         where: {
             id: Number(id),
@@ -44,23 +38,37 @@ export const getBoardById = async (id) => {
                         sts: 1
                     }
                 }
-            },
+            }
         },
         OR:{
             visibility: 'PUBLIC'
-        },
+        }
     });
 };
 
-export const updateBoard = async (id, name) => {
+export const createBoard = async (data) => {
+    return prisma.board.create({
+        data: { 
+            name: data.name,
+            workspaceId: Number(data.workspaceId),
+            createdBy: Number(data.createdBy),
+            updatedBy: Number(data.updatedBy),
+            sts: 1
+        }
+    });
+};
+
+
+export const updateBoard = async (id, data) => {
     return prisma.board.update({
         where: { id: Number(id) },
-        data: { name }
+        data: { ...data }
     });
 };
 
 export const deleteBoard = async (id) => {
-    return prisma.board.delete({
-        where: { id: Number(id) }
+    return prisma.board.update({
+        where: { id: Number(id) },
+        data: { sts: 0 }
     });
 };
